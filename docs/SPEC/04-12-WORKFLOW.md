@@ -68,6 +68,16 @@ Editing a record's proofs is tamper under `core/no-bypass` (§4.14.3), not under
 
 The gate never parses the review's prose (PRD §12 #26).
 
+For the L4 assertion replacement exception in §4.10.4, staged verification runs normally before review. The range check uses the final fresh review round as evidence, bound to the active task, the selected base, and the staged index tree. The reviewer acknowledges the exception ID and its assertion pair as recorded in §7.11.
+
+CI compares the actual head to the reviewed tree. Only the following changes may follow review for this comparison:
+
+- The active task record retains its reviewed exception entries and advances only the command-owned review, record, and integration evidence.
+- The final findings file matches the submitted round for that task. The round receipt in that file must be absent from the reviewed tree.
+- The history entry and bug-row transition required by the record phase satisfy §4.9.3 and §4.9.4. They cannot contain an acknowledged assertion replacement.
+
+At submission, the review command records the reviewed entries for allowed metadata paths in the round receipt (§7.11). From actual head, CI removes that receipt and restores only the entries that differ from their reviewed values. It validates each metadata transition against the list above and checks that the reconstructed Git tree ID equals the reviewed tree ID. It reconstructs the tree from committed content and the receipt alone. The reviewed Git objects need not be present in the checkout. Reject evidence for missing, duplicate, extra, or invalid snapshots, unauthorized changes, or a mismatch in the reconstructed tree, selected range base, or paired assertion ranges. Missing or ambiguous evidence leaves the L4 finding active.
+
 ## 4.12.5 Loop breaker (`core/loop-breaker`)
 
 Per active task (or per session with no task), Codictator counts consecutive blocks by the same rule with no intervening allow for that rule. At `maxRepeats` the next tool call is answered with an **escalation**: every tool call for the task is blocked, and the message tells the agent to stop and give the human a summary (rule, attempts, the conflict). The escalation is recorded in the task record and the event log. `codictator task ack <id> --note …` (human-only, §4.2.3) clears it. Review-round cap escalations use the same path. The floor never moves; only the attempt stops (PRD §7.1).

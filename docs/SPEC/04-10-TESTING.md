@@ -48,6 +48,7 @@ All checks compare base and head of the changed files; existing instances in a b
 | `core/no-skipped-tests` | Added skip, only, todo, focus markers | Integrity exception |
 | `core/no-new-suppressions` | Added lint, type, coverage or analyzer suppressions (`eslint-disable`, `biome-ignore`, `@ts-ignore`, `@ts-expect-error`, `istanbul ignore`, `c8 ignore`, `#pragma warning disable`, `SuppressMessage`, `noqa`, `type: ignore`, `pragma: no cover`) and grown ignore/allowlist files | Integrity exception |
 | `core/no-fixture-shrink` | A fixture or snapshot file loses more lines than it gains, or is deleted while a test still references it | Integrity exception |
+| `core/no-guard-removal` at L4 (§5.6) | A guard disappears from a surviving function in the selected range | Integrity exception only for a SPEC-required assertion replacement |
 | `core/no-threshold-lowering` | A coverage threshold in a pack-known config key falls | None |
 | `core/test-command-intact` | The test command changes to include `\|\| true`, `; exit 0`, `--passWithNoTests`, `continue-on-error`, or drops test globs | None |
 | `core/coverage-floor` | L4 coverage below the line or branch threshold | Waiver within bound (tunable) |
@@ -62,6 +63,8 @@ All checks compare base and head of the changed files; existing instances in a b
 | `python` | `.coveragerc` | `fail_under` under `[report]` |
 
 **Integrity exception.** An entry in the task record's `integrityExceptions` (`{ id, rule, path, reason ≥ 20 chars }`) lifts the block only if the final review round lists its id in `acknowledgedExceptions` (§4.12.4); the CI summary prints every exception. An agent cannot self-certify one, because the reviewer is a different, fresh session.
+
+For an L4 assertion replacement, the reason cites the SPEC clause that requires the new assertion. The reviewer checks that the cited clause requires the replacement and that the replacement preserves the guards still required by SPEC. The acknowledgment covers only the paired old and new assertion ranges in the named file. The range judge still reports unrelated guard removals in that file, including other removals within the same function. The L4 finding remains when the acknowledgment is missing, stale, duplicated, or mismatched. An unchanged assertion count or assertion method does not authorize any replacement. L1 behavior is unchanged.
 
 ## 4.10.5 Edge cases
 

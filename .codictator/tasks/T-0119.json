@@ -1,0 +1,91 @@
+{
+  "acceptanceCriteria": [
+    "A stale or unreviewed assertion replacement remains blocked in CI"
+  ],
+  "branch": "docs/16-guard-replacement-contract",
+  "files": {
+    "allow": [
+      "docs/SPEC/04-10-TESTING.md",
+      "docs/SPEC/04-12-WORKFLOW.md",
+      "docs/SPEC/07-FILES-AND-FORMATS.md",
+      "docs/ROADMAP/16-FIRST-RUN.md"
+    ]
+  },
+  "historyStaged": true,
+  "id": "T-0119",
+  "phase": "integrate",
+  "phases": [
+    {
+      "enteredAt": "2026-12-06T07:47:35.943Z",
+      "evidence": "codictator task phase next",
+      "name": "planning"
+    },
+    {
+      "enteredAt": "2026-12-06T07:47:36.175Z",
+      "evidence": "codictator task phase next",
+      "name": "implementation"
+    },
+    {
+      "enteredAt": "2026-12-06T07:48:05.381Z",
+      "evidence": "codictator task phase next",
+      "name": "validation"
+    },
+    {
+      "enteredAt": "2026-12-06T07:56:55.979Z",
+      "evidence": "codictator task phase next",
+      "name": "review"
+    },
+    {
+      "enteredAt": "2026-12-06T08:11:50.818Z",
+      "evidence": "codictator task phase next",
+      "name": "record"
+    },
+    {
+      "enteredAt": "2026-12-06T08:12:13.087Z",
+      "evidence": "codictator task phase next",
+      "name": "integrate"
+    }
+  ],
+  "reviews": [
+    {
+      "acknowledgedExceptions": [],
+      "at": "2026-12-06T07:58:11.612Z",
+      "identity": "observed",
+      "openBlockers": 0,
+      "openMajors": 0,
+      "reviewerSession": "/root/guard_spec_fresh_review",
+      "round": 1,
+      "tree": "8a6af83bf689eb3f8db6826ea81750a263bac356"
+    },
+    {
+      "acknowledgedExceptions": [],
+      "at": "2026-12-06T08:06:18.810Z",
+      "identity": "observed",
+      "openBlockers": 0,
+      "openMajors": 0,
+      "reviewerSession": "/root/guard_spec_review_round2",
+      "round": 2,
+      "tree": "11a5f2986942ceb31e8ecfacf65d79ab78c887f3"
+    },
+    {
+      "acknowledgedExceptions": [],
+      "at": "2026-12-06T08:11:15.026Z",
+      "identity": "observed",
+      "openBlockers": 0,
+      "openMajors": 0,
+      "reviewerSession": "/root/guard_spec_review_round3",
+      "round": 3,
+      "tree": "d984a47228eb32b1b39247f23660f69f0b8e40d0"
+    }
+  ],
+  "spec": [
+    "§4.10.4",
+    "§4.12.4",
+    "§7.11",
+    "§5.6"
+  ],
+  "title": "Clarify reviewed assertion replacements for phase 16",
+  "type": "docs",
+  "version": 1
+}
+
