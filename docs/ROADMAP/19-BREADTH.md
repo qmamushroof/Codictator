@@ -13,7 +13,7 @@
 
 Every step follows the same five moves, each its own task:
 
-1. **Entry:** Human: the founder confirms demand from the phase 18 issues and reach numbers.
+1. **Entry:** record the demand and priority supported by the phase 18 issues and reach numbers.
 2. **PRD first:** move the item from PRD §9.2 to §9.1 with its priority, as a `docs` task.
 3. **SPEC first:** add its module rows, edge cases and stress rows, as a `docs` task.
 4. **Red:** write every new row as a failing test in the ledger.
@@ -37,9 +37,9 @@ Every step follows the same five moves, each its own task:
   - **Do:** the item is already in SPEC §1.6, so skip the PRD move of the entry moves and start at SPEC first.
   - **Verify:** a `dep-major` step on the `ts-brownfield` fixture completes with no agent task.
 - [ ] **19.5** Organisation-wide policy across many repos.
-  - **Stop:** PRD §9.2 names an unsolved distribution question. Raise it in PRD §13 and wait for the founder's answer before any SPEC work.
+  - **Do:** resolve the distribution question from PRD §9.2 in the PRD before starting SPEC work. If the evidence is insufficient, record the gap in PRD §13 and defer the item.
 - [ ] **19.6** Community pack registry.
-  - **Stop:** PRD §9.2 names an unsolved trust and signing model. Raise it in PRD §13 and wait for the founder's answer.
+  - **Do:** resolve the trust and signing model from PRD §9.2 in the PRD before starting SPEC work. If the evidence is insufficient, record the gap in PRD §13 and defer the item.
 - [ ] **19.7** Editors outside the VS Code family.
   - **Task:** branch `feature/19-editor-<name>`.
   - **Do:** reuse the stdio protocol of SPEC §7.15 unchanged; the new client holds no rule logic.

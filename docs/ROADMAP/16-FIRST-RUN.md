@@ -61,7 +61,7 @@
   - **Verify:** fresh-session docs review; the row names its measurement source.
 - [ ] **16.2** SPEC first: make `setup` propose what it detects.
   - **Task:** `docs`, branch `docs/16-setup-detection`.
-  - **Do:** SPEC §4.13.1 step 1 detects languages and harnesses and proposes packs, while SPEC §4.19.6 installs core rules only without `--pack`. Resolve this in SPEC §4.19.6: `setup` lists the detected packs, harnesses and profile, and the human accepts them all with one key. Flags still override. Add an edge case per detection outcome, including "nothing detected".
+  - **Do:** SPEC §4.13.1 step 1 detects languages and harnesses and proposes packs, while SPEC §4.19.6 installs core rules only without `--pack`. Resolve this in SPEC §4.19.6: `setup` lists the detected packs, harnesses and profile and accepts one confirmation for all three. `--yes` still gives consent noninteractively, and explicit selection flags still override detection. Add an edge case per detection outcome, including "nothing detected".
   - **Verify:** fresh-session docs review; no sentence of §4.13.1 and §4.19.6 disagrees.
 - [ ] **16.3** Write the step 16.1 and 16.2 rows as failing tests, then build them.
   - **Task:** `feature`, branch `feature/16-setup-detection`.
@@ -71,11 +71,10 @@
   - **Task:** `feature`, branch `feature/16-setup-failure-text`.
   - **Do:** for each failure row of SPEC §4.19.6 and each Node prerequisite case of SPEC §4.19.4, assert that stderr holds the error code, one plain sentence and one exact command to run. Write the assertions red first.
   - **Verify:** the new tests are green on all three OSes.
-- [ ] **16.5** PRD first: a trial that writes nothing.
-  - **Task:** `docs`, branch `docs/16-trial-question`.
-  - **Do:** add a PRD §13 question. Working default: a read-only command reports what Codictator would find in any repo, writes no file, and prints the `setup` line. Human: the founder answers; the answer moves to PRD §12. On "yes", add the command to SPEC §4.19 with edge cases, then tests red, then the build, as separate tasks.
-  - **Verify:** PRD §13 no longer lists the question; on "yes", `npm run ledger -- --covers` with the new rows exits 0.
-  - **Stop:** the founder answers "no". Tick the step in the docs change that records the decision.
+- [ ] **16.5** Deliver the read-only trial from PRD §12 #42.
+  - **Task:** `docs`, branch `docs/16-trial-spec`, then separate tasks for red tests and implementation.
+  - **Do:** add the command to SPEC §4.19 with edge cases, record failing tests, then implement the command.
+  - **Verify:** `npm run ledger -- --covers` with the new rows exits 0.
 - [ ] **16.6** Prove that leaving is clean.
   - **Task:** `feature`, branch `feature/16-uninstall-proof`.
   - **Do:** add an acceptance test: `setup` then `npx codictator uninstall` on the `ts-clean` fixture. Only the `guardrail` record and the documented CI notice remain, and `git status` lists no stray file.
@@ -84,8 +83,8 @@
   - **Task:** `feature`, branch `feature/16-readme-quickstart-test`.
   - **Do:** add an acceptance test that reads the fenced commands under the README "Install" heading and runs them, in order, on a fresh copy of the `ts-clean` fixture. `setup` runs with `--yes`. Network access follows SPEC §10.2.
   - **Verify:** the test is green; editing a README command to a wrong one turns it red.
-- [ ] **16.8** Human: first-run trial with three developers who have never seen Codictator.
-  - **Do:** each gets only the README and a repo of their own. Note every question, hesitation and error. File each as an issue; a defect gets a `docs/BUGS/` row.
+- [ ] **16.8** First-run trial in three fresh sequential agent sessions.
+  - **Do:** give each session only the README and a fresh copy of a fixture repo. Record the commands tried, unclear instructions and errors. File each actionable problem as an issue; a defect gets a `docs/BUGS/` row.
   - **Verify:** all three reach a green `verify` unaided, and no issue from the trial is open.
 
 ## Exit gate
