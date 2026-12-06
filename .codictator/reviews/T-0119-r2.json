@@ -1,0 +1,15 @@
+{
+	"version": 1,
+	"findings": [
+		{
+			"id": "F-1",
+			"severity": "major",
+			"path": "docs/SPEC/04-12-WORKFLOW.md",
+			"line": 78,
+			"message": "A fresh CI checkout can lack the reviewed index tree and its pre-review task-record blob. The round persists the tree ID but recording the round replaces that blob before commit, and git write-tree alone does not retain the tree as a reachable object. Specify the evidence CI actually receives and a deterministic reconstruction that verifies the exact tree in a fresh checkout, including the reviewed exception entry.",
+			"status": "open"
+		}
+	],
+	"tree": "11a5f2986942ceb31e8ecfacf65d79ab78c887f3",
+	"reviewerSession": "/root/guard_spec_review_round2"
+}

@@ -1,0 +1,15 @@
+{
+	"version": 1,
+	"findings": [
+		{
+			"id": "F-1",
+			"severity": "major",
+			"path": "docs/SPEC/04-10-TESTING.md",
+			"line": 84,
+			"message": "The new cases reuse EC-12 and EC-13, already assigned to whitespace-only changes and hot-path stress budgets. Append the new cases as EC-16 and EC-17 and update the Phase 16.0i test reference.",
+			"status": "open"
+		}
+	],
+	"tree": "8a6af83bf689eb3f8db6826ea81750a263bac356",
+	"reviewerSession": "/root/guard_spec_fresh_review"
+}

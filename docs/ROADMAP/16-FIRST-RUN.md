@@ -45,8 +45,8 @@
   - **Verify:** the test is green; BUG-0120 is fixed with its regression test.
 - [ ] **16.0i** Fix BUG-0121: the no-guard-removal false positive.
   - **Task:** `fix`, branch `fix/guard-removal-false-positive`.
-  - **Do:** a test traced to SPEC §4.7.1 entered red, then `removedGuards` tells a changed assert from a weakened one.
-  - **Verify:** the test is green; BUG-0121 is fixed with its regression test.
+  - **Do:** clarify the L4 exception and review binding in SPEC §4.10.4, §4.12.4 and §7.11 first. Append §4.10.5 edge cases for matching and invalid review evidence with executable tests traced to §5.6 and those cases. Enter the tests red, then make `removedGuards` accept only a matching reviewed replacement and continue blocking unapproved guard removals.
+  - **Verify:** the regression tests are green, including verification from a fresh clone without the original review-time objects; BUG-0121 is fixed.
 - [ ] **16.0j** SPEC first: a light workflow path for docs-only and bug-row changes.
   - **Task:** `docs`, branch `docs/light-workflow-path`.
   - **Do:** state in SPEC §4.12.2 that a docs-only or bug-row-only change skips the test phases and the separate review round; add the edge cases.
