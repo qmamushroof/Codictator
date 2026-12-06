@@ -1,0 +1,75 @@
+{
+  "acceptanceCriteria": [
+    "Unfinished roadmap gates in phases 15–19 can be run by agents, with actual evidence, retained first-party capture requirements, and no founder decision wait"
+  ],
+  "branch": "docs/16-agent-roadmap",
+  "files": {
+    "allow": [
+      "docs/PRD/12-DECISIONS-LOG.md",
+      "docs/ROADMAP/15-CONSUMER-PROOF.md",
+      "docs/ROADMAP/16-FIRST-RUN.md",
+      "docs/ROADMAP/17-EXTENSION-UX.md",
+      "docs/ROADMAP/18-LAUNCH.md",
+      "docs/ROADMAP/19-BREADTH.md",
+      "docs/HISTORY/2026-12-06.md",
+      ".codictator/reviews/T-0120-r*.json"
+    ]
+  },
+  "historyStaged": true,
+  "id": "T-0120",
+  "phase": "integrate",
+  "phases": [
+    {
+      "enteredAt": "2026-12-06T08:23:31.626Z",
+      "evidence": "codictator task phase next",
+      "name": "planning"
+    },
+    {
+      "enteredAt": "2026-12-06T08:23:31.835Z",
+      "evidence": "codictator task phase next",
+      "name": "implementation"
+    },
+    {
+      "enteredAt": "2026-12-06T08:24:40.688Z",
+      "evidence": "codictator task phase next",
+      "name": "validation"
+    },
+    {
+      "enteredAt": "2026-12-06T08:28:32.937Z",
+      "evidence": "codictator task phase next",
+      "name": "review"
+    },
+    {
+      "enteredAt": "2026-12-06T08:29:50.339Z",
+      "evidence": "codictator task phase next",
+      "name": "record"
+    },
+    {
+      "enteredAt": "2026-12-06T08:30:00.313Z",
+      "evidence": "codictator task phase next",
+      "name": "integrate"
+    }
+  ],
+  "reviews": [
+    {
+      "acknowledgedExceptions": [],
+      "at": "2026-12-06T08:29:17.827Z",
+      "identity": "observed",
+      "openBlockers": 0,
+      "openMajors": 0,
+      "reviewerSession": "/root/roadmap_agent_gates_review",
+      "round": 1,
+      "tree": "c31bf16dfbb330c47c99450280b62aeb3d9a5879"
+    }
+  ],
+  "spec": [
+    "§4.19.6",
+    "§4.20",
+    "§4.5.7",
+    "§4.15.5"
+  ],
+  "title": "Make open roadmap gates executable by agents",
+  "type": "docs",
+  "version": 1
+}
+

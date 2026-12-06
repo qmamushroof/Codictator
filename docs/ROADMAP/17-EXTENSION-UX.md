@@ -17,7 +17,7 @@
   - **Verify:** every view and every state has at least one recorded observation or the word "clear".
 - [ ] **17.2** SPEC first: turn the accepted findings into SPEC §4.20 rows.
   - **Task:** `docs`, branch `docs/17-extension-ux-spec`.
-  - **Do:** Human: the founder accepts or rejects each finding. For each accepted one, add or amend a SPEC §4.20 row or edge case. Required rows: each state shows one plain sentence and one next action; a Violations item reaches `explain` and its remediation in one action; a first-open orientation that needs no documentation. The extension still does nothing the CLI refuses (PRD §12 #22).
+  - **Do:** a fresh review session accepts or rejects each finding against the observations and the PRD. For each accepted one, add or amend a SPEC §4.20 row or edge case. Required rows: each state shows one plain sentence and one next action; a Violations item reaches `explain` and its remediation in one action; a first-open orientation that needs no documentation. The extension still does nothing the CLI refuses (PRD §12 #22).
   - **Verify:** fresh-session docs review.
 - [ ] **17.3** Write the step 17.2 rows as failing extension tests.
   - **Task:** `feature`, branch `feature/17-extension-ux-red`.
@@ -35,8 +35,8 @@
   - **Task:** `feature`, branch `feature/17-store-listing`.
   - **Do:** in `packages/vscode/`, write the listing README with one sentence of value, the setup action and one screenshot per view. Set `categories`, `keywords`, `icon` and the gallery banner in `package.json`. Extend the packaging test to assert that these fields and files exist in the `.vsix`.
   - **Verify:** `npm run test:packaging` is green.
-- [ ] **17.7** Human: usability test with three newcomers.
-  - **Do:** each installs the extension in a repo of their own. Tasks: set up, find why a change was blocked, open the rule's explanation, find the current budget band. Note each failure and file it as an issue.
+- [ ] **17.7** Usability test in three fresh sequential agent sessions.
+  - **Do:** each installs the extension in a fresh fixture repo without prior instructions for the four tasks. Tasks: set up, find why a change was blocked, open the rule's explanation, find the current budget band. Note each failure and file it as an issue.
   - **Verify:** all three finish the four tasks unaided, and no issue from the test is open.
 
 ## Exit gate

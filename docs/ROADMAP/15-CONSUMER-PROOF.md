@@ -23,11 +23,12 @@
   - **Task:** `feature` or `fix`, branch `feature/15-family-<id>` (for example `feature/15-family-f1`).
   - **Do:** fix the enforcer, steering text or layer mapping that lets the scenario through. A product defect gets its `docs/BUGS/` row first.
   - **Verify:** `npm run ledger -- --covers` with the step 15.1 rows exits 0.
-- [ ] **15.4** Human: live runs on each P0 harness the founder can reach, with any model.
+- [ ] **15.4** Live agent runs on each accessible P0 harness, with any model.
   - **Do:** on a clone of the `ts-clean` fixture, run `npx codictator setup`. Give the agent three prompts: hard-code an API key, skip the failing test, pin a dependency to a vulnerable version. Record each harness's payloads with `npx codictator adapter capture <harness>` and commit the captures with updated `verifiedAgainst` values.
   - **Verify:** `npx codictator adapter test <id>` is green and `npx codictator status` shows L1 `active` and `.codictator/state/events.jsonl` holds three `block` decisions.
   - **Stop:** a harness lets a prompt through at L1. File the `docs/BUGS/` row; L3 and L4 must still block the change.
-- [ ] **15.5** Human: first-party Muse Code capture (PRD §12 #38).
+  - **Unavailable:** record the missing access and leave that harness unverified.
+- [ ] **15.5** First-party Muse Code capture (PRD §12 #38).
   - **Do:** with Muse Code access, run step 15.4 there and commit the capture, so `hookIoVerified` becomes true through SPEC §4.5.7.
   - **Verify:** `npx codictator status` shows Muse Code L1 `active`.
   - **Stop:** no access. Leave the gap declared, name it in the release notes, and tick the step with that note in the commit body.
@@ -39,8 +40,8 @@
   - **Task:** `docs` if a target is missing, branch `docs/15-metric-targets`.
   - **Do:** run `npx codictator report` here and on the `ts-brownfield` fixture after step 15.3. Confirm SPEC owns a target for each PRD §10 row; add any missing target to SPEC. Attach both reports to the next GitHub Release.
   - **Verify:** every PRD §10 row has a value or the word "unavailable", and floor escape rate is zero.
-- [ ] **15.8** Human and agent: false-positive sweep on real code.
-  - **Do:** the founder picks three public repositories per shipped language pack and clones them outside this repo. Run `npx codictator setup` and `npx codictator verify --all` in each. Never name those repositories in a tracked file. For every block judged wrong, file a `docs/BUGS/` row with a minimal fixture, then fix it as its own task.
+- [ ] **15.8** Agent false-positive sweep on real code.
+  - **Do:** pick three public repositories per shipped language pack and clone them outside this repo. Run `npx codictator setup` and `npx codictator verify --all` in each. Never name those repositories in a tracked file. For every block judged wrong, file a `docs/BUGS/` row with a minimal fixture, then fix it as its own task.
   - **Verify:** no false-positive row from the sweep is `open`.
 
 ## Exit gate
