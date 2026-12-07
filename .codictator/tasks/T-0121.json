@@ -1,0 +1,85 @@
+{
+  "acceptanceCriteria": [
+    "Active docs use common harness and model compatibility criteria with no preferred provider or dedicated capture gate, while retaining verified capabilities and technical limitations."
+  ],
+  "branch": "docs/vendor-neutral-compatibility",
+  "files": {
+    "allow": [
+      "README.md",
+      "docs/LOCAL_SETUP.md",
+      "docs/ROADMAP/15-CONSUMER-PROOF.md",
+      "docs/ROADMAP/10-SELF-HOST.md",
+      "docs/ROADMAP/12-P1-SCOPE.md",
+      "docs/PRD/04-MARKET-LANDSCAPE.md",
+      "docs/PRD/11-RISKS-MITIGATIONS.md",
+      "docs/PRD/12-DECISIONS-LOG.md",
+      "docs/SPEC/04-05-ADAPTERS.md",
+      "docs/SPEC/04-17-LLM.md"
+    ]
+  },
+  "historyStaged": true,
+  "id": "T-0121",
+  "phase": "integrate",
+  "phases": [
+    {
+      "enteredAt": "2026-12-06T08:41:42.253Z",
+      "evidence": "codictator task phase next",
+      "name": "planning"
+    },
+    {
+      "enteredAt": "2026-12-06T08:41:42.485Z",
+      "evidence": "codictator task phase next",
+      "name": "implementation"
+    },
+    {
+      "enteredAt": "2026-12-06T08:42:31.297Z",
+      "evidence": "codictator task phase next",
+      "name": "validation"
+    },
+    {
+      "enteredAt": "2026-12-07T00:26:05.996Z",
+      "evidence": "codictator task phase next",
+      "name": "review"
+    },
+    {
+      "enteredAt": "2026-12-07T00:31:58.961Z",
+      "evidence": "codictator task phase next",
+      "name": "record"
+    },
+    {
+      "enteredAt": "2026-12-07T00:31:59.142Z",
+      "evidence": "codictator task phase next",
+      "name": "integrate"
+    }
+  ],
+  "reviews": [
+    {
+      "acknowledgedExceptions": [],
+      "at": "2026-12-07T00:26:45.972Z",
+      "identity": "observed",
+      "openBlockers": 0,
+      "openMajors": 0,
+      "reviewerSession": "/root/neutral_resume_review",
+      "round": 1,
+      "tree": "a7209cf73103f380cec49e05e885eb123ecc0c46"
+    },
+    {
+      "acknowledgedExceptions": [],
+      "at": "2026-12-07T00:31:21.435Z",
+      "identity": "observed",
+      "openBlockers": 0,
+      "openMajors": 0,
+      "reviewerSession": "/root/neutral_resume_review2",
+      "round": 2,
+      "tree": "288bc519440b9e957ba1c37c8f057b97587c7ddf"
+    }
+  ],
+  "spec": [
+    "§4.5",
+    "§4.17"
+  ],
+  "title": "Document vendor-neutral harness and model compatibility",
+  "type": "docs",
+  "version": 1
+}
+

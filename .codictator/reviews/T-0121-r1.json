@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "major",
+      "path": "docs/LOCAL_SETUP.md",
+      "line": 32,
+      "message": "The guide instructs users of every hook adapter to record real evidence with adapter capture, but the current handler only checks the adapter ID and repository root and prints a success message. It does not persist the observation or update capability status. Document collecting and checking actual first-party evidence, and omit the command as an evidence recorder until it implements that behavior.",
+      "status": "open"
+    }
+  ],
+  "tree": "a7209cf73103f380cec49e05e885eb123ecc0c46",
+  "reviewerSession": "/root/neutral_resume_review"
+}
