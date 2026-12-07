@@ -53,7 +53,7 @@ The normaliser maps tool names to `kind` (`write`, `shell`, `read`, `search`, `w
 | Fail modes | `timeoutFailMode`, `launcherMissingFailMode`: unknown (no hook timeout field documented); with Node missing the hook cannot start, so L3/L4 block |
 | Gaps declared | `hookIoVerified: false` until a first-party capture passes (§4.5.7); subagent definition files (managed via `/subagents`, no documented file); project-level permissions (settings are user-level); hook timeout field; post-tool feedback |
 
-### OpenCode — P0 (PRD §12 #21; Codictator's own dogfooding harness)
+### OpenCode — P0
 
 | Aspect | Specification |
 |---|---|
@@ -68,18 +68,6 @@ The normaliser maps tool names to `kind` (`write`, `shell`, `read`, `search`, `w
 | Budget | `usageData` from `message.updated` token fields (unverified); `autoCompactConfig: partial` (on/off and `reserved` tokens, no percentage threshold); `forceCompact`, `forceClear`: false |
 | Trust | No project-trust step documented: L1 is `active` once the plugin file is present |
 | Gaps declared | `contextInject: partial` (experimental transform; synthetic-part fallback) and `promptBlock: partial` until a first-party capture; `session.*` events are observe-only; skills directory unverified; OpenCode 2.x |
-
-**Meta Model API provider for OpenCode.** When `init` selects OpenCode and `opencode.json` has no `provider.meta`, it prints the block below from Meta's coding-agent guide. It never writes it, because the model choice is the user's. The user then runs `/connect` → `meta`, which stores `MODEL_API_KEY` outside the repo:
-
-```json
-{ "provider": { "meta": {
-    "npm": "@ai-sdk/openai", "name": "Meta Model API",
-    "options": { "baseURL": "https://api.meta.ai/v1" },
-    "models": { "muse-spark-1.3": { "reasoning": true, "limit": { "context": 1048576, "output": 131072 },
-      "options": { "reasoningEffort": "high", "reasoningSummary": "auto", "include": ["reasoning.encrypted_content"] } } } } } }
-```
-
-An inline `options.apiKey` value is a `core/no-secrets` finding; `{env:MODEL_API_KEY}` is allowed.
 
 ### Universal — P0
 

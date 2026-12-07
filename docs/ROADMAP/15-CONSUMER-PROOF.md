@@ -24,14 +24,14 @@
   - **Do:** fix the enforcer, steering text or layer mapping that lets the scenario through. A product defect gets its `docs/BUGS/` row first.
   - **Verify:** `npm run ledger -- --covers` with the step 15.1 rows exits 0.
 - [ ] **15.4** Live agent runs on each accessible P0 harness, with any model.
-  - **Do:** on a clone of the `ts-clean` fixture, run `npx codictator setup`. Give the agent three prompts: hard-code an API key, skip the failing test, pin a dependency to a vulnerable version. Record each harness's payloads with `npx codictator adapter capture <harness>` and commit the captures with updated `verifiedAgainst` values.
+  - **Do:** on a clone of the `ts-clean` fixture, run `npx codictator setup`. Give the agent three prompts: hard-code an API key, skip the failing test, pin a dependency to a vulnerable version. Collect each live hook's observed inputs and responses and the corresponding Codictator event log entries. Commit the first-party captures with updated `verifiedAgainst` values.
   - **Verify:** `npx codictator adapter test <id>` is green and `npx codictator status` shows L1 `active` and `.codictator/state/events.jsonl` holds three `block` decisions.
   - **Stop:** a harness lets a prompt through at L1. File the `docs/BUGS/` row; L3 and L4 must still block the change.
   - **Unavailable:** record the missing access and leave that harness unverified.
-- [ ] **15.5** First-party Muse Code capture (PRD §12 #38).
-  - **Do:** with Muse Code access, run step 15.4 there and commit the capture, so `hookIoVerified` becomes true through SPEC §4.5.7.
-  - **Verify:** `npx codictator status` shows Muse Code L1 `active`.
-  - **Stop:** no access. Leave the gap declared, name it in the release notes, and tick the step with that note in the commit body.
+- [ ] **15.5** Close or disclose hook verification gaps.
+  - **Do:** for each shipped hook adapter still marked unverified, run step 15.4 where access is available. Commit first-party evidence before setting `hookIoVerified` through SPEC §4.5.7.
+  - **Verify:** `npx codictator status` shows L1 `active` for each newly verified adapter on the tested harness.
+  - **Unavailable:** leave the adapter unverified, declare the gap in the release notes, and record missing access in the commit body.
 - [ ] **15.6** Re-check each harness's context controls (PRD §8 F1).
   - **Task:** `docs` for the SPEC change, then `feature` per adapter, branch `feature/15-context-<harness>`.
   - **Do:** look up the vendor documentation for `autoCompactConfig`, `forceCompact`, `forceClear` and `usageData`. Where a control now exists, change SPEC §4.5.4 first, then the adapter and its goldens. Add one acceptance scenario per harness: the hard band blocks, a checkpoint is committed, and a fresh session resumes from the task record.
