@@ -41,6 +41,11 @@
 		"trigger": { "type": "string", "minLength": 1 },
 		"harness": { "type": "string" },
 		"sessionId": { "type": "string" },
+		"reviewArgvHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+		"writePathHashes": {
+			"type": "array",
+			"items": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+		},
 		"taskId": { "type": "string" },
 		"ruleIds": { "type": "array", "items": { "type": "string" } },
 		"decision": { "enum": ["allow", "advise", "block", "escalate"] },

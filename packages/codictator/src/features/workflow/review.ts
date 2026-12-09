@@ -3,6 +3,8 @@
 // severity; the round cap escalates through the loop breaker path.
 import type { CheckContext, Finding } from "../engine/index.ts";
 
+import type { AssertionReviewReceipt } from "./assertion-receipt.ts";
+
 export type ReviewSeverity = "blocker" | "major" | "minor" | "nit";
 
 export interface ReviewFinding {
@@ -17,6 +19,9 @@ export interface ReviewFindingsFile {
 	readonly version: 1;
 	readonly findings: ReadonlyArray<ReviewFinding>;
 	readonly tree?: string;
+	readonly base?: string;
+	readonly receipt?: AssertionReviewReceipt;
+	readonly acknowledgedExceptions?: ReadonlyArray<string>;
 	readonly reviewerSession?: string;
 	readonly identity?: "observed" | "declared";
 	readonly round?: number;

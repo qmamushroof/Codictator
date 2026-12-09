@@ -149,7 +149,9 @@ The date is the commit date in UTC. Which fields a kind requires is §4.9.3; a f
 
 ## 7.10 Event log line
 
-`{ v: 1, id, ts, now, kind, layer, trigger, harness?, sessionId?, taskId?, ruleIds[], decision?, findings?: [{ ruleId, path?, line?, code? }], waivers?[], durationMs, configHash, packs: { id: version }, snapshotHash?, inputDigest, message? }`. `id` is a ULID-style sortable id from `now` plus a per-process counter. `kind` values (append-only): `verdict`, `injection`, `escalation`, `waiver`, `upgrade`, `integrity`, `tool`, `install`, `remediation`, `review`, `session`, `llm`.
+`{ v: 1, id, ts, now, kind, layer, trigger, harness?, sessionId?, reviewArgvHash?, writePathHashes?[], taskId?, ruleIds[], decision?, findings?: [{ ruleId, path?, line?, code? }], waivers?[], durationMs, configHash, packs: { id: version }, snapshotHash?, inputDigest, message? }`. `id` is a ULID-style sortable id from `now` plus a per-process counter. `kind` values (append-only): `verdict`, `injection`, `escalation`, `waiver`, `upgrade`, `integrity`, `tool`, `install`, `remediation`, `review`, `session`, `llm`.
+
+Native pre-tool verdicts can carry a SHA-256 digest of review command argv and digests of proposed write paths for reviewer and author attribution (§4.12.4). A write with more than 128 proposed paths records only the digest of NUL and counts as a possible write to any task path.
 
 ## 7.11 Task record
 

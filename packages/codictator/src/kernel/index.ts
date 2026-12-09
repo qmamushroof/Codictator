@@ -195,3 +195,9 @@ export interface Ports {
 	readonly git: Git;
 	readonly env: Env;
 }
+
+export {
+	observedReviewArgvHash,
+	reviewArgvHash,
+	UNKNOWN_WRITE_PATH_HASH,
+} from "./review-argv.ts";

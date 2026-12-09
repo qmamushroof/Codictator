@@ -1,14 +1,6 @@
-// SPEC §4.19.3 steps 1-6: the hook runtime. It lives in adapters (not cli/)
-// because hook I/O translation is the adapter module's job (§3.3 table:
-// adapters may import kernel, config, engine, steering); cli/ composes it
-// with the audit append and the process sinks. Only the reply-capable
-// harnesses dispatch here; universal parses fail-closed (no hook traffic)
-// and every other unknown id stays CDX-E301.
-// The steering injection (§4.6.3) renders at step 5 for L0 triggers and
-// rides the reply as additionalContext. Split with hook-dispatch.ts (routing),
-// hook-static.ts (pre-engine deny), hook-load.ts (root and config) and
-// hook-scope.ts (L1 scope); this file keeps the public contract and the
-// run composition.
+// SPEC §4.19.3 steps 1–6: adapters translate hook I/O and compose the
+// engine. The CLI supplies audit logging. Universal and unknown adapters
+// fail closed before evaluating native hook traffic.
 import type {
 	Clock,
 	Env,
@@ -41,6 +33,7 @@ import {
 } from "./hook-load.ts";
 import { recordAllowedReads, scopeWithReads } from "./hook-reads.ts";
 import { injectionForReply, replyForVerdict } from "./hook-reply.ts";
+import { hookReviewEvidence } from "./hook-review-evidence.ts";
 import { hookScope } from "./hook-scope.ts";
 
 // The caller passes the root-independent ports; the runtime confines an Fs
@@ -198,20 +191,6 @@ async function runHookInner(
 		effective.value.config.packs,
 		request.engineVersion ?? ENGINE_VERSION,
 	);
-	const engine = createEngine(loaded.value.enforcers, {
-		configHash: effective.value.configHash,
-		packs,
-		waiverStore: loaded.value.waiverStore,
-		append: (verdict) =>
-			request.append(root, {
-				...verdict,
-				harness: event.harness,
-				packs,
-				...(event.sessionId === undefined
-					? {}
-					: { sessionId: event.sessionId }),
-			}),
-	});
 	const scope = await scopeWithReads(
 		ports,
 		event,
@@ -222,6 +201,22 @@ async function runHookInner(
 			event.cwd === "" ? request.cwd : event.cwd,
 		),
 	);
+	const reviewEvidence = hookReviewEvidence(event, scope);
+	const engine = createEngine(loaded.value.enforcers, {
+		configHash: effective.value.configHash,
+		packs,
+		waiverStore: loaded.value.waiverStore,
+		append: (verdict) =>
+			request.append(root, {
+				...verdict,
+				...reviewEvidence,
+				harness: event.harness,
+				packs,
+				...(event.sessionId === undefined
+					? {}
+					: { sessionId: event.sessionId }),
+			}),
+	});
 	// SPEC §4.6.3 + §4.18.3: L0 triggers render the scoped injection and
 	// land the auditable event before evaluation, so status reads live
 	// evidence even when the verdict blocks; an unwritable log blocks

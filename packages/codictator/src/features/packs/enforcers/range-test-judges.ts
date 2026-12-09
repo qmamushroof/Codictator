@@ -6,6 +6,7 @@ import { blankCode, blankComments } from "./health-lex.ts";
 import { isTsFile, measureFunctionSpans } from "./health-measures.ts";
 import { blankPythonCode, isPythonFile } from "./py-lex.ts";
 import {
+	baseText,
 	countMatches,
 	flagRange,
 	forEachBaseHead,
@@ -156,29 +157,37 @@ function spanGuardsGone(
 	lines: ReadonlyArray<string>,
 	blanked: ReadonlyArray<string>,
 	pool: Map<string, number>,
-): Array<string> {
-	const gone: Array<string> = [];
+): Array<{ line: number; text: string }> {
+	const gone: Array<{ line: number; text: string }> = [];
 	for (const row of rows.filter((at) => TS_GUARD.test(blanked[at] ?? ""))) {
 		const text = (lines[row] ?? "").trim();
 		const left = pool.get(text) ?? 0;
 		if (left > 0) {
 			pool.set(text, left - 1);
 		} else {
-			gone.push(text);
+			gone.push({ line: row + 1, text });
 		}
 	}
 	return gone;
 }
 
-function removedGuards(before: string, after: string): Array<string> {
+function removedGuards(
+	before: string,
+	after: string,
+	reservedBase: (line: number) => boolean,
+	reservedHead: (line: number) => boolean,
+): Array<{ line: number; text: string }> {
 	const lines = before.split("\n");
 	const blanked = blankCode(before).split("\n");
 	const pool = new Map<string, number>();
-	for (const line of after.split("\n")) {
-		pool.set(line.trim(), (pool.get(line.trim()) ?? 0) + 1);
+	for (const [index, line] of after.split("\n").entries()) {
+		if (!reservedHead(index + 1)) {
+			const text = line.trim();
+			pool.set(text, (pool.get(text) ?? 0) + 1);
+		}
 	}
 	const seen = new Set<number>();
-	const removed: Array<string> = [];
+	const removed: Array<{ line: number; text: string }> = [];
 	for (const span of measureFunctionSpans(before)) {
 		if (!pool.has((lines[span.line - 1] ?? "").trim())) {
 			continue;
@@ -186,7 +195,7 @@ function removedGuards(before: string, after: string): Array<string> {
 		const rows = Array.from(
 			{ length: Math.max(0, span.lines - 1) },
 			(_, at) => span.line + at,
-		).filter((row) => !seen.has(row));
+		).filter((row) => !seen.has(row) && !reservedBase(row + 1));
 		for (const row of rows) {
 			seen.add(row);
 		}
@@ -197,20 +206,48 @@ function removedGuards(before: string, after: string): Array<string> {
 
 // SPEC §5 core/no-guard-removal: a deleted throw, validation or assert line
 // in a function that remains.
-export async function judgeGuardRemoval(args: RangeArgs): Promise<void> {
-	await forEachBaseHead(
-		args,
-		(file) => notFixture(file) && isTsFile(file),
-		(file, before, after) => {
-			const gone = removedGuards(before, after);
-			if (gone.length > 0) {
-				flagRange(
-					args,
-					file,
-					`guard removed in ${file}: ${gone[0] ?? ""}`,
-					gone[0],
-				);
-			}
-		},
+function inspectGuardRemoval(
+	args: RangeArgs,
+	file: string,
+	before: string,
+	after: string,
+): void {
+	const ranges = (args.ctx.scope.approvedAssertionRanges ?? []).filter(
+		(approval) => approval.path === file,
 	);
+	// Neither side of an approved pair can satisfy an unrelated guard match.
+	const [gone] = removedGuards(
+		before,
+		after,
+		(line) =>
+			ranges.some(
+				({ firstLine, lastLine }) => firstLine <= line && line <= lastLine,
+			),
+		(line) =>
+			ranges.some(
+				({ headFirstLine, headLastLine }) =>
+					headFirstLine <= line && line <= headLastLine,
+			),
+	);
+	if (gone !== undefined) {
+		flagRange(args, file, `guard removed in ${file}: ${gone.text}`, gone.text);
+	}
+}
+
+export async function judgeGuardRemoval(args: RangeArgs): Promise<void> {
+	const keep = (file: string): boolean => notFixture(file) && isTsFile(file);
+	const head = args.ctx.scope.head;
+	if (head === undefined) {
+		await forEachBaseHead(args, keep, (file, before, after) =>
+			inspectGuardRemoval(args, file, before, after),
+		);
+		return;
+	}
+	for (const file of args.files.filter(keep)) {
+		const before = await baseText(args, file);
+		const after = await args.ports.git.show(head, file);
+		if (before !== undefined && after.ok) {
+			inspectGuardRemoval(args, file, before, after.value);
+		}
+	}
 }

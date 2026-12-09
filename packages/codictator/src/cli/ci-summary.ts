@@ -25,7 +25,10 @@ export function isUnverifiableFinding(finding: Finding): boolean {
 	return /advise|cannot confirm|unreadable|unverified/i.test(finding.message);
 }
 
-export function ciSummaryFor(findings: ReadonlyArray<Finding>): string {
+export function ciSummaryFor(
+	findings: ReadonlyArray<Finding>,
+	exceptions: ReadonlyArray<string> = [],
+): string {
 	const integrity: Array<string> = [];
 	const blocking: Array<string> = [];
 	const unverifiable: Array<string> = [];
@@ -42,7 +45,7 @@ export function ciSummaryFor(findings: ReadonlyArray<Finding>): string {
 	const input: CiSummaryInput = {
 		integrity,
 		blocking,
-		exceptions: [],
+		exceptions,
 		waivers: [],
 		deps: [],
 		remediation: [],

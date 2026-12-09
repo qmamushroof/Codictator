@@ -16,6 +16,7 @@ import {
 	usageError,
 } from "./shared.ts";
 import { taskAmend } from "./task-amend.ts";
+import { taskAssertionException } from "./task-assertion-exception.ts";
 import { taskPhaseNext } from "./task-phases.ts";
 import {
 	listTaskIds,
@@ -176,6 +177,7 @@ type TaskSubcommand = (
 
 const SINGLE_SUBCOMMANDS: Readonly<Record<string, TaskSubcommand>> = {
 	new: (req, root) => taskNew(req, root),
+	"assertion-exception": taskAssertionException,
 	show: (req, root) => taskShow(req, root),
 	checkpoint: (req, root) => taskCheckpoint(req, root),
 };
@@ -196,7 +198,7 @@ async function runTaskSub(
 		return taskMutate(req, root, sub);
 	}
 	return usageError(
-		"usage: codictator task <new|show|amend|phase next|checkpoint|close|ack> ...",
+		"usage: codictator task <new|show|amend|assertion-exception|phase next|checkpoint|close|ack> ...",
 	);
 }
 

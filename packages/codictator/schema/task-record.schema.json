@@ -16,12 +16,29 @@
 	],
 	"additionalProperties": false,
 	"properties": {
-		"version": { "const": 1 },
-		"id": { "type": "string", "minLength": 1 },
-		"type": { "type": "string", "minLength": 1 },
-		"title": { "type": "string", "minLength": 1 },
-		"branch": { "type": "string", "minLength": 1 },
-		"phase": { "type": "string", "minLength": 1 },
+		"version": {
+			"const": 1
+		},
+		"id": {
+			"type": "string",
+			"minLength": 1
+		},
+		"type": {
+			"type": "string",
+			"minLength": 1
+		},
+		"title": {
+			"type": "string",
+			"minLength": 1
+		},
+		"branch": {
+			"type": "string",
+			"minLength": 1
+		},
+		"phase": {
+			"type": "string",
+			"minLength": 1
+		},
 		"phases": {
 			"type": "array",
 			"items": {
@@ -29,20 +46,182 @@
 				"required": ["name", "enteredAt", "evidence"],
 				"additionalProperties": false,
 				"properties": {
-					"name": { "type": "string", "minLength": 1 },
-					"enteredAt": { "type": "string", "minLength": 1 },
-					"evidence": { "type": "string" }
+					"name": {
+						"type": "string",
+						"minLength": 1
+					},
+					"enteredAt": {
+						"type": "string",
+						"minLength": 1
+					},
+					"evidence": {
+						"type": "string"
+					}
 				}
 			}
 		},
-		"spec": { "type": "array", "items": { "type": "string" } },
-		"acceptanceCriteria": { "type": "array", "items": { "type": "string" } },
+		"spec": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			}
+		},
+		"acceptanceCriteria": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			}
+		},
 		"files": {
 			"type": "object",
 			"required": ["allow"],
 			"additionalProperties": false,
 			"properties": {
-				"allow": { "type": "array", "items": { "type": "string" } }
+				"allow": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		"integrityExceptions": {
+			"type": "array",
+			"items": {
+				"oneOf": [
+					{
+						"type": "string",
+						"minLength": 1
+					},
+					{
+						"$ref": "#/$defs/assertionReplacement"
+					}
+				]
+			}
+		},
+		"reviews": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": [
+					"round",
+					"tree",
+					"reviewerSession",
+					"identity",
+					"openBlockers",
+					"openMajors",
+					"acknowledgedExceptions",
+					"at"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"round": {
+						"type": "integer",
+						"minimum": 1
+					},
+					"tree": {
+						"type": "string",
+						"minLength": 1
+					},
+					"reviewerSession": {
+						"type": "string",
+						"minLength": 1
+					},
+					"identity": {
+						"enum": ["observed", "declared"]
+					},
+					"openBlockers": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"openMajors": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"acknowledgedExceptions": {
+						"type": "array",
+						"uniqueItems": true,
+						"items": {
+							"type": "string",
+							"minLength": 1
+						}
+					},
+					"at": {
+						"type": "string",
+						"minLength": 1
+					},
+					"base": {
+						"type": "string",
+						"pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+					}
+				}
+			}
+		},
+		"authorSessions": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"minLength": 1
+			}
+		}
+	},
+	"$defs": {
+		"assertionRange": {
+			"type": "object",
+			"required": ["blob", "mode", "firstLine", "lastLine"],
+			"additionalProperties": false,
+			"properties": {
+				"blob": {
+					"type": "string",
+					"pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+				},
+				"mode": {
+					"enum": ["100644", "100755"]
+				},
+				"firstLine": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"lastLine": {
+					"type": "integer",
+					"minimum": 1
+				}
+			}
+		},
+		"assertionReplacement": {
+			"type": "object",
+			"required": ["id", "rule", "path", "reason", "replacement"],
+			"additionalProperties": false,
+			"properties": {
+				"id": {
+					"type": "string",
+					"minLength": 1
+				},
+				"rule": {
+					"const": "core/no-guard-removal"
+				},
+				"path": {
+					"type": "string",
+					"minLength": 1
+				},
+				"reason": {
+					"type": "string",
+					"minLength": 20,
+					"pattern": "§\\s*\\d+(?:\\.\\d+)*"
+				},
+				"replacement": {
+					"type": "object",
+					"required": ["before", "after"],
+					"additionalProperties": false,
+					"properties": {
+						"before": {
+							"$ref": "#/$defs/assertionRange"
+						},
+						"after": {
+							"$ref": "#/$defs/assertionRange"
+						}
+					}
+				}
 			}
 		}
 	}

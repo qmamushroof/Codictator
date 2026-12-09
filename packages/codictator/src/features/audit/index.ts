@@ -93,6 +93,8 @@ export interface EventLogLine {
 	readonly trigger: Trigger;
 	readonly harness?: string;
 	readonly sessionId?: string;
+	readonly reviewArgvHash?: string;
+	readonly writePathHashes?: ReadonlyArray<string>;
 	readonly taskId?: string;
 	readonly ruleIds: ReadonlyArray<string>;
 	readonly decision?: Decision;

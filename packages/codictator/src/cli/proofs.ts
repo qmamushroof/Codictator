@@ -1,12 +1,21 @@
 // SPEC §4.12.4: review rounds. Submit validates the findings file and
 // verdicts it; resolve reports the still-open blockers and majors. Rounds
 // bind the staged tree and the reviewer session on the task record.
-import path from "node:path";
 import { parseArgs } from "node:util";
 import { ENGINE_VERSION } from "../features/config/index.ts";
-import { checkReview } from "../features/workflow/index.ts";
+import {
+	checkReview,
+	isTaskId,
+	type ReviewFindingsFile,
+} from "../features/workflow/index.ts";
 import type { Result } from "../kernel/index.ts";
-import { NodeFs, ok, parseJson } from "../kernel/index.ts";
+import { ok } from "../kernel/index.ts";
+import { submitAssertionReview } from "./assertion-review.ts";
+import {
+	type FindingsShape,
+	findingsPath,
+	loadFindingsShape,
+} from "./review-findings-input.ts";
 import type { CommandRequest } from "./shared.ts";
 import {
 	fail,
@@ -15,7 +24,6 @@ import {
 	portsFor,
 	printHuman,
 	printJson,
-	readStateText,
 	usageError,
 } from "./shared.ts";
 import { readTask, writeTask } from "./tasks.ts";
@@ -23,132 +31,35 @@ import { readTask, writeTask } from "./tasks.ts";
 interface ReviewArgs {
 	readonly file: string;
 	readonly taskId: string | undefined;
+	readonly session: string | undefined;
 }
 
 function parseReviewArgs(req: CommandRequest): ReviewArgs | undefined {
 	try {
 		const parsed = parseArgs({
 			args: [...req.args.slice(1)],
-			options: { file: { type: "string" }, task: { type: "string" } },
+			options: {
+				file: { type: "string" },
+				findings: { type: "string" },
+				task: { type: "string" },
+				session: { type: "string" },
+			},
 			allowPositionals: true,
 		});
 		if (parsed.positionals.length > 0) {
 			return undefined;
 		}
-		if ((parsed.values.file ?? "") === "") {
+		const file = parsed.values.file ?? parsed.values.findings;
+		if (
+			!file ||
+			(parsed.values.file !== undefined && parsed.values.findings !== undefined)
+		) {
 			return undefined;
 		}
-		return { file: parsed.values.file ?? "", taskId: parsed.values.task };
+		return { file, taskId: parsed.values.task, session: parsed.values.session };
 	} catch {
 		return undefined;
 	}
-}
-
-// SPEC §4.12.4: absolute --file inputs are canonicalized before the
-// root-prefix comparison, so symlinked checkouts (macOS /var to
-// /private/var, Windows SUBST drives) compare canonical against canonical.
-// The root is already canonical via resolveRepoRoot; only the kernel
-// touches node:fs (§10.3 item 3), so the input goes through NodeFs the same
-// way the hook runtime's canonicalRoot does. Inputs that do not resolve
-// keep their spelling and fail closed downstream as CDX-E607.
-async function canonicalDir(dir: string): Promise<string> {
-	const made = await NodeFs.create({ root: dir });
-	if (!made.ok) {
-		return dir;
-	}
-	const real = await made.value.realpath(".");
-	if (!real.ok) {
-		return dir;
-	}
-	return real.value;
-}
-
-async function readFindingsFile(
-	root: string,
-	file: string,
-): Promise<string | undefined> {
-	if (!path.isAbsolute(file)) {
-		return readStateText(root, file);
-	}
-	const realRoot = await canonicalDir(root);
-	const realFile = path.join(
-		await canonicalDir(path.dirname(file)),
-		path.basename(file),
-	);
-	const rel = path.relative(realRoot, realFile);
-	if (
-		rel === "" ||
-		rel === ".." ||
-		rel.startsWith(`..${path.sep}`) ||
-		path.isAbsolute(rel)
-	) {
-		return undefined;
-	}
-	return readStateText(root, rel);
-}
-
-interface FindingsShape {
-	readonly version: 1;
-	readonly findings: unknown;
-	readonly tree?: unknown;
-	readonly reviewerSession?: unknown;
-}
-
-function validateFindingsFile(
-	text: string,
-	file: string,
-	req: CommandRequest,
-): FindingsShape | Result<number> {
-	const parsedJson = parseJson(text);
-	if (
-		!parsedJson.ok ||
-		typeof parsedJson.value !== "object" ||
-		parsedJson.value === null
-	) {
-		return fail(
-			"CDX-E607",
-			`review findings file "${file}" is not JSON`,
-			"Fix the file so it matches schema/review-findings.schema.json, then retry.",
-			req.json,
-		);
-	}
-	const shaped = parsedJson.value as {
-		version?: unknown;
-		findings?: unknown;
-		tree?: unknown;
-		reviewerSession?: unknown;
-	};
-	if (shaped.version !== 1 || !Array.isArray(shaped.findings)) {
-		return fail(
-			"CDX-E607",
-			`review findings file "${file}" is invalid`,
-			"Fix the file so it matches schema/review-findings.schema.json, then retry.",
-			req.json,
-		);
-	}
-	return {
-		version: 1,
-		findings: shaped.findings,
-		tree: shaped.tree,
-		reviewerSession: shaped.reviewerSession,
-	};
-}
-
-async function loadFindingsShape(
-	req: CommandRequest,
-	root: string,
-	file: string,
-): Promise<FindingsShape | Result<number>> {
-	const loaded = await readFindingsFile(root, file);
-	if (loaded === undefined) {
-		return fail(
-			"CDX-E607",
-			`review findings file "${file}" unreadable`,
-			"Point --file at the findings JSON, then retry.",
-			req.json,
-		);
-	}
-	return validateFindingsFile(loaded, file, req);
 }
 
 function printReviewVerdict(
@@ -241,6 +152,49 @@ export async function handleReview(
 			ports.error.remediation,
 			req.json,
 		);
+	}
+	if (sub === "submit") {
+		const task =
+			parsed.taskId && isTaskId(parsed.taskId)
+				? await readTask(root, parsed.taskId)
+				: undefined;
+		const structured =
+			task?.integrityExceptions?.some((entry) => typeof entry !== "string") ===
+			true;
+		if (
+			structured ||
+			shaped.acknowledgedExceptions !== undefined ||
+			shaped.receipt !== undefined
+		) {
+			if (
+				!task ||
+				!Array.isArray(shaped.findings) ||
+				shaped.findings.some(
+					(entry: unknown) => typeof entry !== "object" || entry === null,
+				)
+			) {
+				return fail(
+					"CDX-E607",
+					"assertion review has no eligible task or findings",
+					"Submit valid findings for the active task.",
+					req.json,
+				);
+			}
+			const { rawInput, ...input } = shaped;
+			const result = await submitAssertionReview(
+				req,
+				ports.value,
+				task,
+				(await findingsPath(root, parsed.file)) ?? "",
+				parsed.session,
+				input as ReviewFindingsFile,
+				rawInput,
+			);
+			if (result.ok) {
+				printReviewVerdict(req, sub, parsed.file, [], 0);
+			}
+			return result;
+		}
 	}
 	let configHash = "unknown";
 	const configured = await loadRepoConfig(

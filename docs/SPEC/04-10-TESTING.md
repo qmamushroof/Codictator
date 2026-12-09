@@ -85,3 +85,5 @@ For an L4 assertion replacement, the reason cites the SPEC clause that requires 
 | EC-13 | Hot-path file changed but the stress test lacks a budget line | Block |
 | EC-14 | Test runner missing from the machine | `CDX-E903`, block |
 | EC-15 | 0 declared tests in a code task | Planning gate blocks |
+| EC-16 | A fresh clone verifies a SPEC-required assertion replacement with matching review evidence | Accept only the acknowledged assertion ranges, even when the original reviewed tree object is unavailable |
+| EC-17 | An assertion replacement lacks matching review evidence, or a reviewed function loses another guard | Block the unapproved removal |

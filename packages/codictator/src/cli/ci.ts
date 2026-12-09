@@ -9,18 +9,20 @@ import {
 	renderWorkflow,
 } from "../features/ci/index.ts";
 import { ENGINE_VERSION } from "../features/config/index.ts";
-import { checkCommitTrailers } from "../features/integrity/index.ts";
 import { loadedPackRoots } from "../features/packs/index.ts";
-import { checkRedProofReRun } from "../features/testing/proofs.ts";
+import { checkRedProofReRun } from "../features/testing/index.ts";
 import type { Finding, Result } from "../kernel/index.ts";
 import { ok } from "../kernel/index.ts";
+import {
+	type ApprovedAssertion,
+	approvedAssertions,
+} from "./assertion-ci-review.ts";
 import { ciRecordBotChange } from "./ci-bot-change.ts";
-import { rangeHistoryFindings } from "./ci-history.ts";
+import { checkRangeCommitEvidence } from "./ci-commit-evidence.ts";
 import { verifyInputs } from "./ci-inputs.ts";
 import {
 	ciPackIds,
 	parseCiVerifyFlags,
-	rangeCommits,
 	rangeMessages,
 	resolveCiRange,
 } from "./ci-range.ts";
@@ -114,11 +116,8 @@ async function ciVerify(
 		);
 	}
 	let evaluated: ReadonlyArray<Finding> = [];
-	let trailered: ReadonlyArray<Finding> = [];
-	// SPEC §4.10.2 + §4.12.3 L4: the red-proof re-run runs on every ranged
-	// verify, PR included — there is no PR early-exit. The gate subset above
-	// judges the range; the re-run below re-proves each in-range red proof.
-	let rerun: ReadonlyArray<Finding> = [];
+	let approvals: ReadonlyArray<ApprovedAssertion> = [];
+	let commitEvidence: ReadonlyArray<Finding> = [];
 	if (ranged.value !== undefined) {
 		// BUG-0014 + SPEC §4.3.2: the L4 gate judges pre-tool plus the
 		// diff-sound review subset, the phase-5 finer trigger as a rule
@@ -167,6 +166,11 @@ async function ciVerify(
 				packEntries,
 				engineVersion,
 			);
+			approvals = await approvedAssertions(
+				ports.value,
+				ranged.value,
+				scoped.value.files,
+			);
 			const judged = await evaluateGateScope(
 				ports.value,
 				await ciPackIds(root, engineVersion),
@@ -176,6 +180,14 @@ async function ciVerify(
 					files: [...scopedFiles],
 					note: scoped.value.note,
 					base: ranged.value.base,
+					head: ranged.value.head,
+					approvedAssertionRanges: approvals.map((approval) => ({
+						path: approval.path,
+						firstLine: approval.replacement.before.firstLine,
+						lastLine: approval.replacement.before.lastLine,
+						headFirstLine: approval.replacement.after.firstLine,
+						headLastLine: approval.replacement.after.lastLine,
+					})),
 					...(commitText === "" ? {} : { proposedContent: commitText }),
 				},
 				now,
@@ -192,53 +204,38 @@ async function ciVerify(
 			}
 			evaluated = judged.value;
 		}
-		// SPEC §4.14.2 core/no-bypass at L4: every non-merge commit in range
-		// carries the Codictator-L3 trailer. An unreadable range fails
-		// closed: skipping the gate would let a trailer-less commit
-		// through (EC-3, EC-4).
-		const commits = await rangeCommits(
+		const evidence = await checkRangeCommitEvidence(
 			ports.value,
-			ranged.value.base,
-			ranged.value.head,
-		);
-		if (!commits.ok) {
-			if (ciVerifyExit(checks) !== 0) {
-				// SPEC §4.15.7 EC-2: the base is unreachable, which already
-				// blocks via CDX-E503; the trailer gate is unverifiable too,
-				// so its error folds into the findings verdict (ok(1))
-				// instead of erroring, exactly like the diff scope above.
-				trailered = [
-					{
-						ruleId: "core/no-bypass",
-						code: commits.error.code,
-						message: commits.error.message,
-						remediation: commits.error.remediation,
-					} satisfies Finding,
-				];
-			} else {
-				return fail(
-					commits.error.code,
-					commits.error.message,
-					commits.error.remediation,
-					req.json,
-				);
-			}
-		} else {
-			trailered = [
-				...checkCommitTrailers(commits.value, trailerExempt),
-				// SPEC §4.9.3 EC-9: each non-merge commit owes its own entry.
-				...(await rangeHistoryFindings(ports.value, commits.value)),
-			];
-		}
-		rerun = await rerunRedProofs(
-			ports.value,
-			root,
 			ranged.value,
-			checkRedProofReRun,
+			trailerExempt,
+			ciVerifyExit(checks) !== 0,
 		);
+		if (!evidence.ok) {
+			return fail(
+				evidence.error.code,
+				evidence.error.message,
+				evidence.error.remediation,
+				req.json,
+			);
+		}
+		commitEvidence = [
+			...evidence.value,
+			...(await rerunRedProofs(
+				ports.value,
+				root,
+				ranged.value,
+				checkRedProofReRun,
+			)),
+		];
 	}
-	const findings = [...checks, ...evaluated, ...trailered, ...rerun];
-	const summary = ciSummaryFor(findings);
+	const findings = [...checks, ...evaluated, ...commitEvidence];
+	const summary = ciSummaryFor(
+		findings,
+		approvals.map(
+			(approval) =>
+				`${approval.taskId}: ${approval.id} (${approval.identity}) at ${approval.path}`,
+		),
+	);
 	if (req.json) {
 		printJson({ findings, summary });
 	} else {

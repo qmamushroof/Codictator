@@ -1,5 +1,5 @@
-// SPEC §4.10.2: red and green proofs attach the HEAD commit and tree to the
-// task; the declared tests must have executed (titles listed on the command).
+// SPEC §4.10.2: red proof binds a replayable commit; green proof binds the
+// staged validation tree before the implementation can be committed.
 import { parseArgs } from "node:util";
 import type { TaskRecord } from "../features/workflow/index.ts";
 import type { Result } from "../kernel/index.ts";
@@ -17,7 +17,7 @@ import { readTask, writeTask } from "./tasks.ts";
 async function recordProof(
 	req: CommandRequest,
 	root: string,
-	kind: string,
+	kind: "red" | "green",
 	titles: ReadonlyArray<string>,
 	task: TaskRecord,
 ): Promise<Result<number>> {
@@ -36,17 +36,33 @@ async function recordProof(
 		timeoutMs: 15000,
 		maxOutputBytes: 4096,
 	});
-	const tree = await ports.value.proc.run(["git", "rev-parse", "HEAD^{tree}"], {
+	if (head.code !== 0) {
+		return fail(
+			"CDX-E703",
+			"cannot read the HEAD commit",
+			"Commit first, then retry.",
+			req.json,
+		);
+	}
+	const treeCommand =
+		kind === "red"
+			? ["git", "rev-parse", "HEAD^{tree}"]
+			: ["git", "write-tree"];
+	const tree = await ports.value.proc.run(treeCommand, {
 		cwd: root,
 		env: {},
 		timeoutMs: 15000,
 		maxOutputBytes: 4096,
 	});
-	if (head.code !== 0 || tree.code !== 0) {
+	if (tree.code !== 0) {
 		return fail(
 			"CDX-E703",
-			"cannot read the HEAD commit or tree",
-			"Commit first, then retry.",
+			kind === "red"
+				? "cannot read the HEAD tree"
+				: "cannot read the staged tree",
+			kind === "red"
+				? "Commit first, then retry."
+				: "Resolve index conflicts, stage the validated changes and retry.",
 			req.json,
 		);
 	}

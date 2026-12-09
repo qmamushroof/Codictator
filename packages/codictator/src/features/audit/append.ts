@@ -3,13 +3,7 @@
 // (the message is truncated with a marker first); past 5 MiB the log
 // rotates to events.<n>.jsonl keeping the newest five.
 
-import type {
-	CdxError,
-	Decision,
-	Finding,
-	Ports,
-	Trigger,
-} from "../../kernel/index.ts";
+import type { CdxError, Ports } from "../../kernel/index.ts";
 import {
 	err,
 	makeError,
@@ -20,34 +14,14 @@ import {
 	stableLineStringify,
 	stableStringify,
 } from "../../kernel/index.ts";
-import type { EventFinding, EventKind } from "./index.ts";
+import { type NewEvent, withOptionals } from "./append-event-fields.ts";
+
+export type { NewEvent } from "./append-event-fields.ts";
 
 export const LOG_REL = ".codictator/state/events.jsonl";
 export const MAX_LINE_BYTES = 64 * 1024;
 export const MAX_LOG_BYTES = 5 * 1024 * 1024;
 export const KEEP_ROTATED = 5;
-
-// §7.10 minus the fields the log owns (v, id, ts, now).
-export interface NewEvent {
-	readonly kind: EventKind;
-	readonly layer: string;
-	readonly trigger: Trigger;
-	readonly harness?: string;
-	readonly sessionId?: string;
-	readonly taskId?: string;
-	readonly ruleIds: ReadonlyArray<string>;
-	readonly decision?: Decision;
-	readonly findings?: ReadonlyArray<Finding>;
-	// SPEC §4.3.4: ids of the waivers that changed a verdict.
-	readonly waivers?: ReadonlyArray<string>;
-	// SPEC §4.3.9 EC-15: set when now predates the previous event.
-	readonly clockSkew?: boolean;
-	readonly durationMs: number;
-	readonly configHash: string;
-	readonly packs: Readonly<Record<string, string>>;
-	readonly message?: string;
-	readonly ts?: string;
-}
 
 function byteLength(text: string): number {
 	return new TextEncoder().encode(text).length;
@@ -74,16 +48,6 @@ function makeEventId(now: string, canonical: string, seq?: number): string {
 	return `${stamp}-${seq.toString().padStart(6, "0")}-${digest}`;
 }
 
-// SPEC §7.10: findings on the line carry rule, path, line and code only.
-function projectFinding(finding: Finding): EventFinding {
-	return {
-		ruleId: finding.ruleId,
-		...(finding.path === undefined ? {} : { path: finding.path }),
-		...(finding.line === undefined ? {} : { line: finding.line }),
-		...(finding.code === undefined ? {} : { code: finding.code }),
-	};
-}
-
 function truncateUtf8(text: string, maxBytes: number): string {
 	const bytes = new TextEncoder().encode(text);
 	if (bytes.length <= maxBytes) {
@@ -98,26 +62,6 @@ function truncateUtf8(text: string, maxBytes: number): string {
 		cut -= 1;
 	}
 	return new TextDecoder().decode(bytes.subarray(0, cut));
-}
-
-function withOptionals(
-	base: Record<string, unknown>,
-	event: NewEvent,
-	message: string | undefined,
-): Record<string, unknown> {
-	return {
-		...base,
-		...(event.harness === undefined ? {} : { harness: event.harness }),
-		...(event.sessionId === undefined ? {} : { sessionId: event.sessionId }),
-		...(event.taskId === undefined ? {} : { taskId: event.taskId }),
-		...(event.decision === undefined ? {} : { decision: event.decision }),
-		...(event.waivers === undefined ? {} : { waivers: event.waivers }),
-		...(event.clockSkew === undefined ? {} : { clockSkew: event.clockSkew }),
-		...(event.findings === undefined
-			? {}
-			: { findings: event.findings.map(projectFinding) }),
-		...(message === undefined ? {} : { message }),
-	};
 }
 
 // SPEC §4.18.6 EC-2: the message is truncated with a marker before append.
