@@ -43,7 +43,7 @@
   - **Task:** `fix`, branch `fix/prompt-hook-e904`.
   - **Do:** a test traced to SPEC §4.5 entered red, then the `prompt` trigger has an effective enforcer or no installed hook; confirm the scope for consumer repos first.
   - **Verify:** the test is green; BUG-0120 is fixed with its regression test.
-- [ ] **16.0i** Fix BUG-0121: the no-guard-removal false positive.
+- [x] **16.0i** Fix BUG-0121: the no-guard-removal false positive.
   - **Task:** `fix`, branch `fix/guard-removal-false-positive`.
   - **Do:** clarify the L4 exception and review binding in SPEC §4.10.4, §4.12.4 and §7.11 first. Append §4.10.5 edge cases for matching and invalid review evidence with executable tests traced to §5.6 and those cases. Enter the tests red, then make `removedGuards` accept only a matching reviewed replacement and continue blocking unapproved guard removals.
   - **Verify:** the regression tests are green, including verification from a fresh clone without the original review-time objects; BUG-0121 is fixed.
