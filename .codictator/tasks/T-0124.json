@@ -1,0 +1,68 @@
+{
+  "acceptanceCriteria": [
+    "Mark only Phase 16.0i complete after merged BUG-0121 fix in PR #265."
+  ],
+  "branch": "docs/tick-phase-16-0i",
+  "files": {
+    "allow": [
+      "docs/ROADMAP/16-FIRST-RUN.md",
+      "docs/HISTORY/*.md",
+      ".codictator/reviews/T-0124-r*.json"
+    ]
+  },
+  "historyStaged": true,
+  "id": "T-0124",
+  "phase": "integrate",
+  "phases": [
+    {
+      "enteredAt": "2026-12-09T06:34:33.183Z",
+      "evidence": "codictator task phase next",
+      "name": "planning"
+    },
+    {
+      "enteredAt": "2026-12-09T06:34:33.372Z",
+      "evidence": "codictator task phase next",
+      "name": "implementation"
+    },
+    {
+      "enteredAt": "2026-12-09T06:34:33.565Z",
+      "evidence": "codictator task phase next",
+      "name": "validation"
+    },
+    {
+      "enteredAt": "2026-12-09T06:37:58.522Z",
+      "evidence": "codictator task phase next",
+      "name": "review"
+    },
+    {
+      "enteredAt": "2026-12-09T06:39:23.398Z",
+      "evidence": "codictator task phase next",
+      "name": "record"
+    },
+    {
+      "enteredAt": "2026-12-09T06:39:37.366Z",
+      "evidence": "codictator task phase next",
+      "name": "integrate"
+    }
+  ],
+  "reviews": [
+    {
+      "acknowledgedExceptions": [],
+      "at": "2026-12-09T06:38:44.147Z",
+      "identity": "observed",
+      "openBlockers": 0,
+      "openMajors": 0,
+      "reviewerSession": "/root/roadmap_tick_review",
+      "round": 1,
+      "tree": "db664ef3373024a52f673c7b4bc575212a832c02"
+    }
+  ],
+  "spec": [
+    "§4.10.4",
+    "§4.12.4"
+  ],
+  "title": "Mark Phase 16.0i complete",
+  "type": "docs",
+  "version": 1
+}
+
