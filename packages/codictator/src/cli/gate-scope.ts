@@ -7,7 +7,7 @@
 // `review` command over the tree; every other rule is sound on a diff.
 // The phase-5 finer trigger is this rule subset, not a new trigger name.
 
-import type { Finding, Ports, Result } from "../kernel/index.ts";
+import type { Finding, Ports, Result, Scope } from "../kernel/index.ts";
 import {
 	err,
 	isPackCasePath,
@@ -15,7 +15,8 @@ import {
 	stableStringify,
 	withoutPackCases,
 } from "../kernel/index.ts";
-import { evaluateScope, optionalScope } from "./evaluate.ts";
+import { evaluateScope } from "./evaluate.ts";
+import { optionalScope } from "./evaluate-scope-input.ts";
 import type { CommandPorts } from "./shared.ts";
 import type { VerdictEmit } from "./verdict-emit.ts";
 
@@ -40,6 +41,10 @@ export interface GateScope {
 	readonly proposedContent?: string;
 	// SPEC §4.10.4: the L4 range base, unset on the hook legs.
 	readonly base?: string;
+	readonly head?: string;
+	readonly approvedAssertionRanges?: NonNullable<
+		Scope["approvedAssertionRanges"]
+	>;
 }
 
 // BUG-0014: canonical-key order, deterministic across OSes (§4.3.6 EC-12).

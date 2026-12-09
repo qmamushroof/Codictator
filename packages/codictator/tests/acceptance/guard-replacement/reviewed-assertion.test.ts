@@ -4,140 +4,28 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { srcMain, writeTreeFile } from "../../support/consumer-harness.ts";
+import { pathToFileURL } from "node:url";
+import { runNodeScript } from "../../support/cli-runner.ts";
+import {
+	packageRoot,
+	srcMain,
+	writeTreeFile,
+} from "../../support/consumer-harness.ts";
 import { findingIds } from "../../support/consumer-matrix.ts";
-import { createTempRepo, type TempRepo } from "../../support/temp-repo.ts";
-
-const FILE = "tests/setup-result.test.ts";
-const TASK_ID = "T-0001";
-const TASK = `.codictator/tasks/${TASK_ID}.json`;
-const ROUND = `.codictator/reviews/${TASK_ID}-r1.json`;
-const HISTORY = "docs/HISTORY/2026-01-01.md";
-const RULE = "core/no-guard-removal";
-const EXCEPTION = "replace-setup-result";
-const ORIGINAL = `function check() {
-	assert.equal(setupResult.status, "pending");
-	assert.ok(setupResult.ready);
-}
-`;
-const REPLACEMENT = ORIGINAL.replace('"pending"', '"complete"');
-
-function entry(repo: TempRepo, revision: string, firstLine: number) {
-	return {
-		blob: repo.git(["rev-parse", `${revision}:${FILE}`]).trim(),
-		mode: "100644",
-		firstLine,
-		lastLine: firstLine,
-	};
-}
-
-function fixture(replacement: string) {
-	const repo = createTempRepo({
-		".codictator/config.json": JSON.stringify({
-			version: 1,
-			codictator: "unknown",
-			packs: [{ id: "typescript" }],
-			harnesses: [],
-		}),
-		[FILE]: ORIGINAL,
-	});
-	const base = repo.git(["rev-parse", "HEAD"]).trim();
-	repo.git(["update-ref", "refs/remotes/origin/main", base]);
-	repo.git(["switch", "-c", "feature/setup-result"]);
-	repo.writeFile(FILE, replacement);
-	repo.writeFile(
-		TASK,
-		JSON.stringify({
-			version: 1,
-			id: TASK_ID,
-			type: "feature",
-			title: "Check the completed setup result",
-			branch: "feature/setup-result",
-			phase: "review",
-			phases: [],
-			spec: ["§4.19.6"],
-			acceptanceCriteria: ["The setup result shows completion"],
-			files: { allow: [FILE, HISTORY, ROUND] },
-			authorSessions: ["implementer"],
-			integrityExceptions: [
-				{
-					id: EXCEPTION,
-					rule: RULE,
-					path: FILE,
-					reason: "SPEC §4.19.6 requires the completed setup result.",
-					replacement: {
-						before: entry(repo, base, 2),
-						after: entry(repo, "", 2),
-					},
-				},
-			],
-		}),
-	);
-	return { repo, base };
-}
-
-async function approve(repo: TempRepo, base: string): Promise<string> {
-	const tree = repo.git(["write-tree"]).trim();
-	// Like a real review, the input is untracked until the command has
-	// bound the review and written the receipt.
-	writeTreeFile(
-		repo,
-		ROUND,
-		JSON.stringify({
-			version: 1,
-			findings: [],
-			tree,
-			base,
-			reviewerSession: "reviewer",
-			acknowledgedExceptions: [EXCEPTION],
-		}),
-	);
-	const review = await srcMain(
-		[
-			"review",
-			"submit",
-			"--file",
-			ROUND,
-			"--task",
-			TASK_ID,
-			"--session",
-			"reviewer",
-		],
-		repo.dir,
-	);
-	assert.equal(review.code, 0, review.stdout + review.stderr);
-	const finalRound = JSON.parse(
-		readFileSync(path.join(repo.dir, ROUND), "utf8"),
-	) as { receipt?: { taskId?: string; base?: string; tree?: string } };
-	assert.equal(finalRound.receipt?.taskId, TASK_ID);
-	assert.equal(finalRound.receipt?.base, base);
-	assert.equal(finalRound.receipt?.tree, tree);
-
-	repo.writeFile(
-		HISTORY,
-		`# History — 2026-01-01
-
-## 2026-01-01 · feat(setup): check completed result
-
-- **Kind:** code
-- **Task:** ${TASK_ID}
-- **Why:** The setup result reports completion.
-- **What went wrong:** Nothing.
-- **Trade-offs:** None.
-- **Lessons:** Verify the result at the command boundary.
-`,
-	);
-	return tree;
-}
-
-async function verify(directory: string, base: string, head: string) {
-	const verdict = await srcMain(
-		["--json", "ci", "verify", "--base", base, "--head", head],
-		directory,
-	);
-	assert.match(verdict.stdout, /"findings"/, verdict.stderr);
-	return verdict.stdout;
-}
+import {
+	approve,
+	EXCEPTION,
+	FILE,
+	fixture,
+	ORIGINAL,
+	REPLACEMENT,
+	ROUND,
+	RULE,
+	recordHistory,
+	TASK,
+	TASK_ID,
+	verify,
+} from "./reviewed-assertion-fixture.ts";
 
 test("[§4.10 EC-16] L4 accepts a reviewed assertion replacement from a fresh clone", async () => {
 	const { repo, base } = fixture(REPLACEMENT);
@@ -214,6 +102,104 @@ test("[§4.10 EC-17] L4 rejects an unapproved committed replacement despite a re
 		writeFileSync(path.join(repo.dir, FILE), ORIGINAL, "utf8");
 		const result = await verify(repo.dir, base, head);
 		assert.ok(findingIds(result).includes(RULE), result);
+	} finally {
+		repo.cleanup();
+	}
+});
+
+test("[§4.12.4] Native assertion review uses matching shell evidence and rejects the author", async () => {
+	const { repo, base } = fixture(REPLACEMENT, ["muse-code"]);
+	try {
+		const task = JSON.parse(
+			readFileSync(path.join(repo.dir, TASK), "utf8"),
+		) as {
+			phase: string;
+			integrityExceptions?: Array<unknown>;
+		};
+		const [declaration] = task.integrityExceptions ?? [];
+		delete task.integrityExceptions;
+		task.phase = "implementation";
+		repo.writeFile(TASK, JSON.stringify(task));
+		const declared = await srcMain(
+			[
+				"task",
+				"assertion-exception",
+				"--id",
+				TASK_ID,
+				"--base",
+				base,
+				"--entry",
+				JSON.stringify(declaration),
+			],
+			repo.dir,
+		);
+		assert.equal(declared.code, 0, declared.stdout + declared.stderr);
+		const authored = JSON.parse(
+			readFileSync(path.join(repo.dir, TASK), "utf8"),
+		) as typeof task;
+		assert.deepEqual(authored.integrityExceptions, [declaration]);
+		repo.writeFile(TASK, JSON.stringify({ ...authored, phase: "review" }));
+		const args = ["review", "submit", "--findings", ROUND, "--task", TASK_ID];
+		const tree = repo.git(["write-tree"]).trim();
+		const input = {
+			version: 1,
+			findings: [],
+			base,
+			tree,
+			acknowledgedExceptions: [EXCEPTION],
+		};
+		const setReviewer = (sessionId: string) =>
+			writeTreeFile(
+				repo,
+				ROUND,
+				JSON.stringify({ ...input, reviewerSession: sessionId }),
+			);
+		const hookEntry = pathToFileURL(
+			path.join(packageRoot(), "src/cli/index.ts"),
+		).href;
+		const hookScript = `const { runHook } = await import(${JSON.stringify(hookEntry)}); process.exitCode = await runHook({argv: ["hook", "muse-code", "PreToolUse"], cwd: process.cwd()});`;
+		const observe = (sessionId: string) =>
+			runNodeScript({
+				nodeArgs: ["--input-type=module", "-e", hookScript],
+				cwd: repo.dir,
+				timeoutMs: 15000,
+				env: {},
+				stdin: JSON.stringify({
+					session_id: sessionId,
+					cwd: repo.dir,
+					hook_event_name: "PreToolUse",
+					tool_name: "Bash",
+					tool_input: { command: ["codictator", ...args].join(" ") },
+				}),
+			});
+		setReviewer("reviewer");
+		const unseen = await srcMain(args, repo.dir);
+		assert.equal(unseen.code, 3, unseen.stdout + unseen.stderr);
+		// Exercise author freshness independently of observation.
+		setReviewer("implementer");
+		const author = await observe("implementer");
+		assert.equal(author.stdout.trim(), "{}", author.stdout + author.stderr);
+		const sameSession = await srcMain(args, repo.dir);
+		assert.match(sameSession.stdout + sameSession.stderr, /not fresh/);
+		// The deliberately different argv avoids matching the prior event too.
+		args[2] = "--file";
+		setReviewer("reviewer");
+		const fresh = await observe("reviewer");
+		assert.equal(fresh.stdout.trim(), "{}", fresh.stdout + fresh.stderr);
+		const review = await srcMain(args, repo.dir);
+		assert.equal(review.code, 0, review.stdout + review.stderr);
+		const receipt = JSON.parse(
+			readFileSync(path.join(repo.dir, ROUND), "utf8"),
+		) as { identity?: string };
+		assert.equal(receipt.identity, "observed");
+		recordHistory(repo);
+		repo.commit("feat(setup): check completed result");
+		const result = await verify(
+			repo.dir,
+			base,
+			repo.git(["rev-parse", "HEAD"]).trim(),
+		);
+		assert.equal(findingIds(result).includes(RULE), false, result);
 	} finally {
 		repo.cleanup();
 	}

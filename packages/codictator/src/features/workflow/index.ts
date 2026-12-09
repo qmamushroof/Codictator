@@ -15,6 +15,21 @@ import {
 import type { TaskRecord } from "./tasks.ts";
 
 export {
+	type AssertionReviewReceipt,
+	type AssertionReviewSnapshot,
+	assertionReviewReceiptOf,
+} from "./assertion-receipt.ts";
+export {
+	type AssertionRange,
+	type AssertionReplacementException,
+	assertionReplacementsOf,
+	type IntegrityException,
+	integrityExceptionId,
+	isReviewObjectId,
+	type ReviewBlobMode,
+	singleAssertionText,
+} from "./assertion-replacement.ts";
+export {
 	checkReviewCap,
 	DEFAULT_MAX_REPEATS,
 	escalationMessage,

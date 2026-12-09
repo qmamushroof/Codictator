@@ -268,6 +268,7 @@ async function runCommandImpl(options: CliOptions): Promise<Result<number>> {
 		quiet: globals.quiet,
 		cwd: globals.cwd,
 		nodeVersion: options.nodeVersion,
+		argv: options.argv,
 		stdinText: undefined,
 		engineVersion: options.engineVersion ?? ENGINE_VERSION,
 	});

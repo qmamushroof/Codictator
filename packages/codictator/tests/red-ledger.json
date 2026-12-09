@@ -1,8 +1,4 @@
 {
 	"version": 1,
-	"red": [
-		"tests/acceptance/guard-replacement/reviewed-assertion.test.ts::[§4.10 EC-16] L4 accepts a reviewed assertion replacement from a fresh clone",
-		"tests/acceptance/guard-replacement/reviewed-assertion.test.ts::[§4.10 EC-17] L4 rejects an unapproved committed replacement despite a restored worktree",
-		"tests/acceptance/guard-replacement/reviewed-assertion.test.ts::[§4.10 EC-17] L4 still reports another guard removal in the reviewed function"
-	]
+	"red": []
 }

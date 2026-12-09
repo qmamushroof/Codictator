@@ -2,23 +2,16 @@
 // gating. checkPhaseGate evaluates the gate; checkWriteWithinPlan judges a
 // single write. Both return findings, never throws.
 import type { Finding } from "../engine/index.ts";
+import { integrityExceptionId } from "./assertion-replacement.ts";
+import { isMandatoryPhase, validatePhaseOrder } from "./phase-order.ts";
 import type { TaskRecord } from "./tasks.ts";
 import { classifyChange } from "./writes.ts";
 
-// SPEC §4.12.2: the seven mandatory phases in order.
-export const MANDATORY_PHASES: ReadonlyArray<string> = [
-	"discovery",
-	"planning",
-	"implementation",
-	"validation",
-	"review",
-	"record",
-	"integrate",
-];
-
-export function isMandatoryPhase(value: string): boolean {
-	return MANDATORY_PHASES.includes(value);
-}
+export {
+	isMandatoryPhase,
+	MANDATORY_PHASES,
+	validatePhaseOrder,
+} from "./phase-order.ts";
 
 function customPhasesOf(task: TaskRecord): ReadonlyArray<string> {
 	return task.customPhases ?? [];
@@ -26,21 +19,6 @@ function customPhasesOf(task: TaskRecord): ReadonlyArray<string> {
 
 function isKnownPhase(task: TaskRecord, phase: string): boolean {
 	return isMandatoryPhase(phase) || customPhasesOf(task).includes(phase);
-}
-
-// SPEC §4.12.2: the mandatory phases keep their relative order; removing
-// or reordering one is CDX-E105, as is inserting a custom phase before
-// discovery.
-export function validatePhaseOrder(order: ReadonlyArray<string>): boolean {
-	let cursor = -1;
-	for (const mandatory of MANDATORY_PHASES) {
-		const at = order.indexOf(mandatory);
-		if (at < 0 || at <= cursor) {
-			return false;
-		}
-		cursor = at;
-	}
-	return true;
 }
 
 export interface PhaseGateDetail {
@@ -202,10 +180,11 @@ function missingReviewEvidence(task: TaskRecord): Array<string> {
 	if (last.openBlockers > 0 || last.openMajors > 0) {
 		missing.push("zero open blocker/major findings");
 	}
-	const pending = (task.integrityExceptions ?? []).filter(
-		(id) => !last.acknowledgedExceptions.includes(id),
+	const pending = (task.integrityExceptions ?? []).some(
+		(exception) =>
+			!last.acknowledgedExceptions.includes(integrityExceptionId(exception)),
 	);
-	if (pending.length > 0) {
+	if (pending) {
 		missing.push("acknowledged integrity exceptions");
 	}
 	return missing;

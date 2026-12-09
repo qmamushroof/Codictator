@@ -1,3 +1,4 @@
+import type { Scope } from "../kernel/index.ts";
 // SPEC §4.19.2 + §4.3.3: trigger evaluation for `verify`. Resolves the
 // scope from the verify flags, loads the always-on core pack plus the
 // builtin language packs config packs name, and runs the engine over the
@@ -27,6 +28,7 @@ import type {
 } from "../kernel/index.ts";
 import { err, ok, withoutPackCases } from "../kernel/index.ts";
 import { sharedReads } from "./evaluate-cache.ts";
+import { optionalScope } from "./evaluate-scope-input.ts";
 import type { CommandPorts } from "./shared.ts";
 import { type EvaluateOptions, emitEngineOptions } from "./verdict-emit.ts";
 import { applyWaiverParams } from "./waiver-params.ts";
@@ -41,6 +43,10 @@ export interface VerifyScope {
 	readonly proposedContent?: string;
 	// SPEC §4.10.4: the L4 range base the integrity checks compare against.
 	readonly base?: string;
+	readonly head?: string;
+	readonly approvedAssertionRanges?: NonNullable<
+		Scope["approvedAssertionRanges"]
+	>;
 	// SPEC §4.12.3: the scope is the tracked tree, which has no diff.
 	readonly wholeTree?: boolean;
 }
@@ -232,26 +238,6 @@ export async function loadEvalEnforcers(
 		enforcers: enforcers.filter((enforcer) => !excludeRuleIds.has(enforcer.id)),
 		waiverStore,
 	});
-}
-
-// SPEC §4.7.1 + §4.10.4: the optional gate inputs a scope threads to the
-// engine: the proposed content when non-empty and the L4 range base.
-export function optionalScope(scope: {
-	readonly proposedContent?: string;
-	readonly base?: string;
-	readonly wholeTree?: boolean;
-}): {
-	readonly proposedContent?: string;
-	readonly base?: string;
-	readonly wholeTree?: boolean;
-} {
-	return {
-		...(scope.wholeTree === true ? { wholeTree: true } : {}),
-		...(scope.proposedContent === undefined || scope.proposedContent === ""
-			? {}
-			: { proposedContent: scope.proposedContent }),
-		...(scope.base === undefined ? {} : { base: scope.base }),
-	};
 }
 
 export async function evaluateScope(

@@ -1,0 +1,126 @@
+{
+  "acceptanceCriteria": [
+    "A fresh clone admits only the precise approved replacement; missing or stale approval and other removals still block."
+  ],
+  "branch": "fix/guard-removal-landing",
+  "bugRowUpdated": true,
+  "diagnosis": "PR #253 changed a SPEC-required assertion in a surviving test and L4 reported guard removal; renaming the test callback concealed the finding. The range judge compares trimmed lines across the file without reviewed approval or exact assertion ranges. Initial landing checks additionally flagged missing acceptance/unit declarations and type declaration duplication.",
+  "files": {
+    "allow": [
+      "docs/SPEC/04-10-TESTING.md",
+      "docs/ROADMAP/16-FIRST-RUN.md",
+      "packages/codictator/tests/**",
+      "packages/codictator/src/features/workflow/**",
+      "packages/codictator/src/features/packs/enforcers/range-*",
+      "packages/codictator/src/cli/**",
+      "packages/codictator/src/kernel/contracts.ts",
+      "packages/codictator/schema/**",
+      ".codictator/reviews/T-0123-r*.json",
+      "docs/BUGS/2026-7.md",
+      "docs/HISTORY/*.md",
+      "packages/codictator/src/features/adapters/runtime.ts",
+      "packages/codictator/src/features/audit/*.ts",
+      "packages/codictator/src/kernel/review-argv.ts",
+      "packages/codictator/src/kernel/index.ts",
+      "docs/SPEC/07-FILES-AND-FORMATS.md",
+      "docs/SPEC/04-19-CLI.md",
+      "packages/codictator/src/features/adapters/hook-review-evidence.ts"
+    ]
+  },
+  "greenProof": {
+    "at": "2026-12-07T08:26:13.028Z",
+    "tree": "426633e0036e24c6ff74a774571a32bffa294337"
+  },
+  "historyStaged": true,
+  "id": "T-0123",
+  "phase": "integrate",
+  "phases": [
+    {
+      "enteredAt": "2026-12-07T08:19:01.966Z",
+      "evidence": "codictator task phase next",
+      "name": "planning"
+    },
+    {
+      "enteredAt": "2026-12-07T08:19:02.342Z",
+      "evidence": "codictator task phase next",
+      "name": "implementation"
+    },
+    {
+      "enteredAt": "2026-12-07T08:19:52.648Z",
+      "evidence": "codictator task phase next",
+      "name": "validation"
+    },
+    {
+      "enteredAt": "2026-12-07T08:26:13.564Z",
+      "evidence": "codictator task phase next",
+      "name": "review"
+    },
+    {
+      "enteredAt": "2026-12-09T02:51:15.767Z",
+      "evidence": "codictator task phase next",
+      "name": "record"
+    },
+    {
+      "enteredAt": "2026-12-09T02:51:47.467Z",
+      "evidence": "codictator task phase next",
+      "name": "integrate"
+    }
+  ],
+  "redProof": {
+    "at": "2026-12-07T08:19:02.143Z",
+    "commit": "06db9ef6e7103a3fa4f4567a79dfbaf498490d4a",
+    "failing": [
+      "[§4.10 EC-16] L4 accepts a reviewed assertion replacement from a fresh clone",
+      "[§4.10 EC-17] L4 rejects an unapproved committed replacement despite a restored worktree",
+      "[§4.10 EC-17] L4 still reports another guard removal in the reviewed function"
+    ],
+    "tree": "7cf01e40c271e2114cc8e28973cd21ae404286a1"
+  },
+  "reviews": [
+    {
+      "acknowledgedExceptions": [],
+      "at": "2026-12-07T08:27:41.818Z",
+      "identity": "observed",
+      "openBlockers": 0,
+      "openMajors": 0,
+      "reviewerSession": "/root/receipt_successor_review",
+      "round": 1,
+      "tree": "426633e0036e24c6ff74a774571a32bffa294337"
+    }
+  ],
+  "spec": [
+    "§4.10 EC-16",
+    "§4.10 EC-17"
+  ],
+  "tests": [
+    {
+      "kind": "regression",
+      "path": "packages/codictator/tests/acceptance/guard-replacement/reviewed-assertion.test.ts",
+      "title": "[§4.10 EC-16] L4 accepts a reviewed assertion replacement from a fresh clone"
+    },
+    {
+      "kind": "regression",
+      "path": "packages/codictator/tests/acceptance/guard-replacement/reviewed-assertion.test.ts",
+      "title": "[§4.10 EC-17] L4 rejects an unapproved committed replacement despite a restored worktree"
+    },
+    {
+      "kind": "regression",
+      "path": "packages/codictator/tests/acceptance/guard-replacement/reviewed-assertion.test.ts",
+      "title": "[§4.10 EC-17] L4 still reports another guard removal in the reviewed function"
+    },
+    {
+      "kind": "acceptance",
+      "path": "packages/codictator/tests/acceptance/guard-replacement/reviewed-assertion.test.ts",
+      "title": "[§4.12.4] Native assertion review uses matching shell evidence and rejects the author"
+    },
+    {
+      "kind": "unit",
+      "path": "packages/codictator/tests/unit/workflow/assertion-replacement-reason.test.ts",
+      "title": "[§4.10.4] assertion replacement requires a cited reason of at least 20 characters"
+    }
+  ],
+  "title": "Bind assertion replacements to fresh review and satisfy landing checks",
+  "type": "fix",
+  "version": 1
+}
+

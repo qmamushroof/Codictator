@@ -1,6 +1,8 @@
 // SPEC §4.12.1 + §7.11: task records, ids, branch binding, lock and roles.
 // Pure data helpers over the task record; the phase machine lives in
 // phases.ts, the review gate in review.ts and the loop breaker in loop.ts.
+import type { IntegrityException } from "./assertion-replacement.ts";
+
 export type TaskType =
 	| "feature"
 	| "fix"
@@ -46,6 +48,7 @@ export interface TaskGreenProof {
 export interface ReviewRound {
 	readonly round: number;
 	readonly tree: string;
+	readonly base?: string;
 	readonly reviewerSession: string;
 	readonly identity: "observed" | "declared";
 	readonly openBlockers: number;
@@ -81,7 +84,7 @@ export interface TaskRecord {
 	readonly authorSessions?: ReadonlyArray<string>;
 	readonly roles?: Readonly<Record<string, AgentRole>>;
 	readonly reviews?: ReadonlyArray<ReviewRound>;
-	readonly integrityExceptions?: ReadonlyArray<string>;
+	readonly integrityExceptions?: ReadonlyArray<IntegrityException>;
 	readonly historyStaged?: boolean;
 	readonly bugRowUpdated?: boolean;
 	readonly escalations?: ReadonlyArray<TaskEscalation>;

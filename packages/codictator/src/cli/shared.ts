@@ -33,6 +33,7 @@ import { resolveEngineVersion } from "./engine-version.ts";
 export const MIN_NODE_MAJOR = 24;
 
 export interface CommandRequest {
+	readonly argv?: ReadonlyArray<string>;
 	readonly args: ReadonlyArray<string>;
 	readonly json: boolean;
 	readonly quiet: boolean;

@@ -4,7 +4,10 @@
 import type { EventLogLine } from "../features/audit/index.ts";
 import type { RemediationPlan } from "../features/remediation/index.ts";
 import type { TaskRecord } from "../features/workflow/index.ts";
-import { resolveActiveTask } from "../features/workflow/index.ts";
+import {
+	integrityExceptionId,
+	resolveActiveTask,
+} from "../features/workflow/index.ts";
 import { parseJson } from "../kernel/index.ts";
 import { readRemediationPlan } from "./remediation.ts";
 import { readStateText } from "./shared.ts";
@@ -45,9 +48,9 @@ function integrityField(task: TaskRecord | undefined): string | undefined {
 	const rounds = task.reviews ?? [];
 	const last = rounds[rounds.length - 1];
 	const acknowledged = last === undefined ? [] : last.acknowledgedExceptions;
-	const pending = (task.integrityExceptions ?? []).filter(
-		(id) => !acknowledged.includes(id),
-	);
+	const pending = (task.integrityExceptions ?? [])
+		.map(integrityExceptionId)
+		.filter((id) => !acknowledged.includes(id));
 	if (pending.length === 0) {
 		return "clear";
 	}
